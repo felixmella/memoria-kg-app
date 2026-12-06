@@ -1689,6 +1689,13 @@ are loaded on top in file-name order.
     with the document graph. The same kinds lead (7 «Doctor Honoris Causa», 6 «Junta de
     Gobierno», 6 «Obras completas», 5 «Prospecto»), and «Teatro Victoria», a place on 4
     entities, is one more to read.
+- **A fact stated twice is mostly a minisite repeating itself; a date disagreement is mostly
+  between minisites.** Of `corpus-final`'s 4,196 facts (one canonical predicate with one set of
+  entities) stated in two or more texts, 2,269 are only a minisite's presentation and
+  chronology, and 1,927 span two or more minisites. Of the 568 whose times do not overlap, 339
+  disagree between minisites and 229 only between a minisite's two texts. The 4,196 and the 568
+  are `metrics.py`'s, by text; the splits group the same statements by their `Source`, the
+  minisite.
 - **The two structures at the corpus behave as on the 100.**
   - What the triple cannot hold, it splits. `corpus-final`'s 55,571 statements project to
     82,731 triples, one per participant beside the first, and the triple method wrote 76,318.
@@ -1701,9 +1708,10 @@ are loaded on top in file-name order.
     the graph: 65,011 pairs against 64,498.
   - Time anchoring is level: 13% unanchored against 12%.
 - **The triples cost a little more to extract and more to align.** Step 2 of the extraction
-  costs them 3% more (USD 5.92 against 5.76, where the 100 gave 6%). Their alignment of the 891
-  costs 1.16 times the document graph's (7.9 against 6.8, where the 100 gave 1.29).
-  - The predicates cost 1.8 times as much to align: USD 3.46 against 1.92.
+  costs them 3% more (USD 5.92 against 5.76, where the 100 gave 6%). Their alignment costs 1.17
+  times the document graph's (USD 8.79 against 7.50, where the 100 gave 1.29).
+  - In the load of the 891, the predicates cost 1.8 times as much to align: USD 3.46 against
+    1.92.
   - The entities are judged alike in both and are the larger part at this size: USD 4.48 and
     4.91. Their judge calls grew about 9.4 times for 8.9 times the documents, while the
     predicates' grew about 6.4 times.
