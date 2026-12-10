@@ -31,6 +31,14 @@ def neo4j_host() -> str:
     return os.environ.get("KG_NEO4J_HOST", "127.0.0.1")
 
 
+def public_url() -> str | None:
+    """The address visitors reach this app at (KG_PUBLIC_URL, e.g. https://example.org), for a
+    proxy in front of it that does not say a visit came over https (X-Forwarded-Proto): the
+    Cypher view's Browser is told to connect there (kgapp/browser_proxy.py). Unset, the app
+    names itself by each request's own address."""
+    return os.environ.get("KG_PUBLIC_URL", "").strip().rstrip("/") or None
+
+
 @dataclass(frozen=True)
 class Graph:
     name: str

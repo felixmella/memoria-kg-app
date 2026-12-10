@@ -26,13 +26,15 @@ Read first:
   `kgapp/asklog.py`, `web/src/pages/Ask.tsx`, `web/src/ask/`). `docs/explorer/` and
   `docs/questions/` hold their screenshots (`shoot.py` takes them from the running app), the
   runs and the design sessions' prototypes (the app imports none of them).
-- **Tested**: 234 tests, 107 of them offline; the app's image builds and runs as arm64 for
+- **Tested**: 235 tests, 108 of them offline; the app's image builds and runs as arm64 for
   Apple Silicon; each graph's Neo4j uses about 1.1 GB of memory.
 - **For a public deployment** (`docs/PLAN.md`): HTTPS in front of the app,
-  `FORWARDED_ALLOW_IPS` for that proxy, and a key for the questions with a small spending
-  limit. A key the provider refuses (401, 402, 403) pauses the questions for ten minutes with a
-  notice, not an error (`ask.PAUSED`, `main.PAUSE`); to see it without spending, point
-  `LLM_BASE_URL` at a local stand-in that answers 402.
+  `FORWARDED_ALLOW_IPS` for that proxy, `KG_PUBLIC_URL` (the site's address) if that proxy does
+  not send `X-Forwarded-Proto` (the DCC's does not; without it the Cypher view cannot connect),
+  and a key for the questions with a small spending limit. A key the provider refuses (401,
+  402, 403) pauses the questions for ten minutes with a notice, not an error (`ask.PAUSED`,
+  `main.PAUSE`); to see it without spending, point `LLM_BASE_URL` at a local stand-in that
+  answers 402.
 - **Licences**: the code is MIT (`LICENSE`); the data is CC BY-SA 3.0, as its source
   (`data/LICENSE.md`, which also covers the example answers, the recorded runs and the
   screenshots).

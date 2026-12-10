@@ -242,7 +242,10 @@ is outside it, or optional:
    left for future work.
 2. **Deployment**, by the university (being arranged on 2026-12-02): the app is ready for it
    (item 5 above); it needs HTTPS in front of the app, `FORWARDED_ALLOW_IPS` set for that
-   proxy, and a key for the questions with a small limit.
+   proxy, and a key for the questions with a small limit. On 2026-12-10, on the DCC's server,
+   the proxy in front of the app forwarded the visitor's address but did not say the visit
+   came over https (`X-Forwarded-Proto`), and the Cypher view could not connect:
+   `KG_PUBLIC_URL` now names the site's address for such a proxy.
 3. **Extensions, if wanted** (the "Later" sections of `docs/EXPLORER.md` and
    `docs/QUESTIONS.md`): the same sentence in the other graph; a result as a table to copy or
    download; the Cypher behind a view; a follow-up question.

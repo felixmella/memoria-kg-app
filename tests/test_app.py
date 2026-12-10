@@ -133,3 +133,20 @@ def test_proxy_allows_framing_by_this_origin_only():
     off = browser_proxy.adapted("assets/index-BssdZn5i.js", entry)
     assert off == entry.replace(b'welcome-frame":!0', b'welcome-frame":!1').replace(b'punch-out":!0', b'punch-out":!1')
     assert browser_proxy.adapted("assets/other-chunk.js", entry) == entry
+
+
+def test_discovery_names_the_console_where_the_visitor_reaches_it(client, monkeypatch):
+    # Neo4j's own answer: the Browser is given its version and edition, never its address.
+    neo4j = httpx.MockTransport(lambda request: httpx.Response(200, json={
+        "bolt_direct": "bolt://localhost:7687", "neo4j_version": "5.26.30", "neo4j_edition": "community"}))
+    monkeypatch.setattr(browser_proxy, "client", lambda: httpx.AsyncClient(transport=neo4j))
+    monkeypatch.delenv("KG_PUBLIC_URL", raising=False)
+    assert client.get("/neo4j/corpus-final").json() == {
+        "bolt_direct": "http://testserver/neo4j/corpus-final",
+        "query": "http://testserver/neo4j/corpus-final/db/{databaseName}/query/v2",
+        "neo4j_version": "5.26.30", "neo4j_edition": "community"}
+    # Behind a proxy that does not say the visit came over https, the site's address set for it.
+    monkeypatch.setenv("KG_PUBLIC_URL", "https://kg.example.org/")
+    body = client.get("/neo4j/corpus-final/").json()
+    assert body["bolt_direct"] == "https://kg.example.org/neo4j/corpus-final"
+    assert body["query"] == "https://kg.example.org/neo4j/corpus-final/db/{databaseName}/query/v2"

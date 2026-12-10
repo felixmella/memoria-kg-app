@@ -115,10 +115,15 @@ async def discovery(name: str, request: Request) -> Response:
     except httpx.HTTPError:
         raise HTTPException(502, f"La base de datos de «{name}» no responde.")
     doc = upstream.json()
-    # The console's address is this app's (kgapp/console.py). The Browser fills its connection
-    # form from `bolt_direct`, whatever its scheme: it is named there for a visitor whose
-    # Browser was not handed its connection (web/src/pages/Cypher.tsx).
-    here = f"{request.url.scheme}://{request.url.netloc}/neo4j/{name}"
+    # The console's address is this app's (kgapp/console.py), as the visitor reaches it: the
+    # site's address when one is set (KG_PUBLIC_URL, for a proxy that does not say the visit
+    # came over https: the DCC's, 2026-12-10), else the request's own. An https page may not
+    # send its queries to an http:// address, and the Browser then has no active database.
+    # The Browser fills its connection form from `bolt_direct`, whatever its scheme: it is
+    # named there for a visitor whose Browser was not handed its connection
+    # (web/src/pages/Cypher.tsx).
+    origin = config.public_url() or f"{request.url.scheme}://{request.url.netloc}"
+    here = f"{origin}/neo4j/{name}"
     return JSONResponse({"bolt_direct": here, "query": here + "/db/{databaseName}/query/v2",
                          "neo4j_version": doc.get("neo4j_version"),
                          "neo4j_edition": doc.get("neo4j_edition")})

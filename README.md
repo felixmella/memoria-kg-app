@@ -171,6 +171,11 @@ Then:
   same machine (the app's port is bound to `127.0.0.1`, so nothing else reaches it), or the
   limits per visitor, of the questions and of the Cypher console, count every visitor as one.
   A proxy elsewhere is named by the address the app's container sees it come from.
+- **The site's address.** The app tells the Cypher view's Browser where its console is, at the
+  address the visit came to: `https://` only when the proxy says so (`X-Forwarded-Proto`,
+  trusted through `FORWARDED_ALLOW_IPS`). Behind a proxy that does not, the Browser is given an
+  `http://` address an https page may not use, and reports "No active database": set
+  `KG_PUBLIC_URL` in `.env` to the site's address (e.g. `https://example.org`).
 - **The questions' key**, in `.env`, with a spending limit of its own.
 - **CPUs**: each Neo4j container may use 2 (`KG_NEO4J_CPUS` in `.env`); Docker refuses more
   than the machine has.
@@ -189,7 +194,7 @@ cd web && npm install && npm run dev                            # the frontend: 
 .venv/Scripts/python -m pytest                                  # also the databases and the app at :8080
 ```
 
-The 234 tests make no paid call: the questions are tested with a scripted model, and the
+The 235 tests make no paid call: the questions are tested with a scripted model, and the
 browser checks open only the kept example answers. The integration tests check each graph's
 database that is up (writes, administration commands, `LOAD CSV` and APOC refused; on the
 pilot, a query nothing stops gets its database restarted), send the Cypher console what a
@@ -248,8 +253,9 @@ November 2026), and each speaks in the present tense of its day.
 The application is finished: the three views, the source reader, the explanations and the
 downloads, as the brief asked (`docs/BRIEF.md`). It runs on one machine, and a public deployment
 needs HTTPS in front of the app, uvicorn told to trust
-that proxy's forwarded addresses (`FORWARDED_ALLOW_IPS`), and a key for the questions with a
-small spending limit; nothing else is exposed (`docs/PLAN.md`, "For a public deployment"). The
+that proxy's forwarded addresses (`FORWARDED_ALLOW_IPS`), the site's address (`KG_PUBLIC_URL`)
+if that proxy does not say a visit came over https, and a key for the questions with a small
+spending limit; nothing else is exposed (`docs/PLAN.md`, "For a public deployment"). The
 Neo4j containers may use 2 CPUs each (`KG_NEO4J_CPUS` changes it; it may not exceed the
 machine's) and 2 GB of memory. The questions view was tuned on development questions, and its
 evaluation is left for future work. Extensions considered and left for later are listed at the
