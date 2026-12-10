@@ -60,11 +60,15 @@ function seedStyling(force = false) {
 // have no authentication, so the token is user neo4j with an empty password. The connection
 // is this app's own address over HTTP (https:// when the page is), where kgapp/console.py
 // passes the Browser's queries on to Neo4j's Query API under its rules: visitors never reach
-// a database's own ports.
+// a database's own ports. The address names its port: given none, the Browser takes Neo4j's
+// own (7474 for http://, 7473 for https://), and a site on the standard port never connected
+// (2026-12-10, behind the DCC's proxy on 443).
 type SavedConnections = { ids: string[]; entities: Record<string, Record<string, unknown>> }
 
 function seedConnection(graph: GraphInfo) {
-  const url = `${window.location.origin}/neo4j/${encodeURIComponent(graph.name)}`
+  const { protocol, hostname, port } = window.location
+  const origin = `${protocol}//${hostname}:${port || (protocol === 'https:' ? '443' : '80')}`
+  const url = `${origin}/neo4j/${encodeURIComponent(graph.name)}`
   const id = `kgapp:${graph.name}`
   try {
     const key = 'nx.v1.nx.connections'

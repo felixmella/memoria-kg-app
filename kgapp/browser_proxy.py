@@ -21,6 +21,7 @@ off, and its page with a style that hides what the console does not need (`adapt
 from __future__ import annotations
 
 import re
+from urllib.parse import urlsplit
 
 import httpx
 from fastapi import APIRouter, HTTPException, Request, Response
@@ -99,6 +100,14 @@ def _adapts(path: str) -> bool:
     return path in ("", "index.html") or ENTRY.fullmatch(path) is not None
 
 
+def with_port(origin: str) -> str:
+    """An origin with its port written out: given none, the Browser takes Neo4j's own (7474
+    for http://, 7473 for https://), not the standard one the site is served on (2026-12-10)."""
+    parts = urlsplit(origin)
+    host = f"[{parts.hostname}]" if ":" in (parts.hostname or "") else parts.hostname
+    return f"{parts.scheme}://{host}:{parts.port or (443 if parts.scheme == 'https' else 80)}"
+
+
 def _graph(name: str) -> config.Graph:
     graph = config.served_graphs().get(name)
     if graph is None:
@@ -117,13 +126,13 @@ async def discovery(name: str, request: Request) -> Response:
     doc = upstream.json()
     # The console's address is this app's (kgapp/console.py), as the visitor reaches it: the
     # site's address when one is set (KG_PUBLIC_URL, for a proxy that does not say the visit
-    # came over https: the DCC's, 2026-12-10), else the request's own. An https page may not
-    # send its queries to an http:// address, and the Browser then has no active database.
-    # The Browser fills its connection form from `bolt_direct`, whatever its scheme: it is
-    # named there for a visitor whose Browser was not handed its connection
-    # (web/src/pages/Cypher.tsx).
+    # came over https: the DCC's, 2026-12-10), else the request's own, with its port written
+    # out (with_port). An https page may not send its queries to an http:// address, and the
+    # Browser then has no active database. The Browser fills its connection form from
+    # `bolt_direct`, whatever its scheme: it is named there for a visitor whose Browser was not
+    # handed its connection (web/src/pages/Cypher.tsx).
     origin = config.public_url() or f"{request.url.scheme}://{request.url.netloc}"
-    here = f"{origin}/neo4j/{name}"
+    here = f"{with_port(origin)}/neo4j/{name}"
     return JSONResponse({"bolt_direct": here, "query": here + "/db/{databaseName}/query/v2",
                          "neo4j_version": doc.get("neo4j_version"),
                          "neo4j_edition": doc.get("neo4j_edition")})

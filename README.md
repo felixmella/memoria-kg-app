@@ -174,8 +174,8 @@ Then:
 - **The site's address.** The app tells the Cypher view's Browser where its console is, at the
   address the visit came to: `https://` only when the proxy says so (`X-Forwarded-Proto`,
   trusted through `FORWARDED_ALLOW_IPS`). Behind a proxy that does not, the Browser is given an
-  `http://` address an https page may not use, and reports "No active database": set
-  `KG_PUBLIC_URL` in `.env` to the site's address (e.g. `https://example.org`).
+  `http://` address an https page may not use, and cannot connect: set `KG_PUBLIC_URL` in
+  `.env` to the site's address (e.g. `https://example.org`).
 - **The questions' key**, in `.env`, with a spending limit of its own.
 - **CPUs**: each Neo4j container may use 2 (`KG_NEO4J_CPUS` in `.env`); Docker refuses more
   than the machine has.

@@ -142,11 +142,15 @@ def test_discovery_names_the_console_where_the_visitor_reaches_it(client, monkey
     monkeypatch.setattr(browser_proxy, "client", lambda: httpx.AsyncClient(transport=neo4j))
     monkeypatch.delenv("KG_PUBLIC_URL", raising=False)
     assert client.get("/neo4j/corpus-final").json() == {
-        "bolt_direct": "http://testserver/neo4j/corpus-final",
-        "query": "http://testserver/neo4j/corpus-final/db/{databaseName}/query/v2",
+        "bolt_direct": "http://testserver:80/neo4j/corpus-final",
+        "query": "http://testserver:80/neo4j/corpus-final/db/{databaseName}/query/v2",
         "neo4j_version": "5.26.30", "neo4j_edition": "community"}
     # Behind a proxy that does not say the visit came over https, the site's address set for it.
     monkeypatch.setenv("KG_PUBLIC_URL", "https://kg.example.org/")
     body = client.get("/neo4j/corpus-final/").json()
-    assert body["bolt_direct"] == "https://kg.example.org/neo4j/corpus-final"
-    assert body["query"] == "https://kg.example.org/neo4j/corpus-final/db/{databaseName}/query/v2"
+    assert body["bolt_direct"] == "https://kg.example.org:443/neo4j/corpus-final"
+    assert body["query"] == "https://kg.example.org:443/neo4j/corpus-final/db/{databaseName}/query/v2"
+    # The port is written out: given none, the Browser takes Neo4j's own (7474, 7473).
+    assert browser_proxy.with_port("http://127.0.0.1:8080") == "http://127.0.0.1:8080"
+    assert browser_proxy.with_port("https://kg.example.org") == "https://kg.example.org:443"
+    assert browser_proxy.with_port("http://[::1]") == "http://[::1]:80"

@@ -245,7 +245,9 @@ is outside it, or optional:
    proxy, and a key for the questions with a small limit. On 2026-12-10, on the DCC's server,
    the proxy in front of the app forwarded the visitor's address but did not say the visit
    came over https (`X-Forwarded-Proto`), and the Cypher view could not connect:
-   `KG_PUBLIC_URL` now names the site's address for such a proxy.
+   `KG_PUBLIC_URL` now names the site's address for such a proxy. Nor could it on the standard
+   port: given an address without one, Neo4j's Browser takes Neo4j's own (7473 for https://),
+   so the Cypher view and the Browser's connection now write the port out.
 3. **Extensions, if wanted** (the "Later" sections of `docs/EXPLORER.md` and
    `docs/QUESTIONS.md`): the same sentence in the other graph; a result as a table to copy or
    download; the Cypher behind a view; a follow-up question.

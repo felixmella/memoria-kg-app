@@ -134,7 +134,8 @@ dimensions). Keys live in a gitignored `.env`; `.env.example` lists the names.
   `data/snapshots/full/` (the snapshots with vectors) and `data/runs/` (the extraction outputs
   behind the graphs) are gitignored copies from the pipeline; the app does not need them.
 - The Cypher view presets the connection and captions of the Browser bundled with
-  `neo4j:5.26.30-community`, through its storage keys (`web/src/pages/Cypher.tsx`), and the
+  `neo4j:5.26.30-community`, through its storage keys (`web/src/pages/Cypher.tsx`; the
+  connection names its port, or the Browser takes Neo4j's own, 7474 or 7473), and the
   proxy serves it reduced (`kgapp/browser_proxy.py`: two of its build switches off in its entry
   script, its connection bar and four side panels hidden by a style in its page; the bar's own
   switch would stop it reconnecting by itself). The image is pinned for that reason: a new
